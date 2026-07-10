@@ -1,0 +1,26 @@
+-- Brings an existing database up to date with the current schema.
+-- Safe to re-run.
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS rating INTEGER DEFAULT 1000;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS wins INTEGER DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS losses INTEGER DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS battles INTEGER DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS winner VARCHAR(100);
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS started_at TIMESTAMP;
+
+CREATE TABLE IF NOT EXISTS battles (
+    id SERIAL PRIMARY KEY,
+    room_id INTEGER REFERENCES rooms(id) ON DELETE CASCADE,
+    problem_id INTEGER,
+    player1 VARCHAR(100),
+    player2 VARCHAR(100),
+    winner VARCHAR(100),
+    duration INTEGER,
+    player1_result JSONB,
+    player2_result JSONB,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TABLE IF EXISTS battle_history;

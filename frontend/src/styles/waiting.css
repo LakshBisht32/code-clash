@@ -1,0 +1,142 @@
+.waiting-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: url("/galaxy.jpg") center center/cover no-repeat;
+  padding: 30px;
+}
+
+.waiting-card {
+  width: 460px;
+  max-width: 100%;
+  background: rgba(18, 18, 30, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  padding: 40px;
+  text-align: center;
+  color: white;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.waiting-card h1 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.waiting-card h2 {
+  margin-top: 24px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #b8b8c8;
+  font-weight: 500;
+}
+
+.room-code {
+  margin-top: 12px;
+  width: 100%;
+  padding: 18px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.1);
+  border: 2px dashed rgba(139, 92, 246, 0.4);
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: 0.25s;
+}
+
+.room-code:hover {
+  border-color: #8b5cf6;
+  background: rgba(139, 92, 246, 0.16);
+}
+
+.copy-hint {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  font-weight: 400;
+  color: #9d9db0;
+  text-transform: none;
+}
+
+.room-settings {
+  margin-top: 24px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  text-align: left;
+}
+
+.room-settings p {
+  margin: 6px 0;
+  font-size: 15px;
+  color: #d4d4d8;
+  text-transform: capitalize;
+}
+
+.room-settings strong {
+  color: #a78bfa;
+  margin-right: 6px;
+}
+
+.waiting-card h3 {
+  margin-top: 28px;
+  margin-bottom: 12px;
+  font-size: 17px;
+  color: #d4d4d8;
+}
+
+.waiting-card > p {
+  font-size: 16px;
+  padding: 6px 0;
+}
+
+.waiting-text {
+  margin-top: 20px;
+  color: #b8b8c8;
+}
+
+.waiting-card button:not(.room-code) {
+  margin-top: 28px;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  background: linear-gradient(to right, #6d28d9, #9333ea);
+  transition: 0.25s;
+}
+
+.waiting-card button:not(.room-code):hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+.waiting-card button:not(.room-code):disabled {
+  background: #3f3f52;
+  cursor: not-allowed;
+}
+
+.leave-link {
+  display: block;
+  margin-top: 22px;
+  color: #8b8b9c;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.leave-link:hover {
+  color: #c4b5fd;
+}

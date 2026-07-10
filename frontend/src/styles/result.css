@@ -1,0 +1,88 @@
+.result-page{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#0f172a;
+}
+
+.result-card{
+    width:450px;
+    background:#1e293b;
+    color:white;
+    padding:40px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+.result-card h1{
+    font-size:40px;
+    margin-bottom:20px;
+}
+
+.result-card h2{
+    margin-bottom:30px;
+    color:#cbd5e1;
+}
+
+.score-row{
+    display:flex;
+    gap:16px;
+    margin-bottom:30px;
+}
+
+.score-box{
+    flex:1;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:12px;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.score-label{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    color:#94a3b8;
+}
+
+.score-value{
+    font-size:24px;
+    font-weight:700;
+    color:#a78bfa;
+}
+
+.result-buttons{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.result-card button{
+    padding:12px 30px;
+    border:none;
+    border-radius:8px;
+    background:#3b82f6;
+    color:white;
+    cursor:pointer;
+    font-size:17px;
+    transition:.3s;
+}
+
+.result-card button:hover{
+    background:#2563eb;
+}
+
+.result-card button.secondary{
+    background:transparent;
+    border:1px solid rgba(255,255,255,.2);
+    color:#cbd5e1;
+}
+
+.result-card button.secondary:hover{
+    background:rgba(255,255,255,.08);
+}
