@@ -11,6 +11,12 @@ export const signup = async (req, res) => {
       });
     }
 
+    if (username.trim().length > 100) {
+      return res.status(400).json({
+        message: "Username must be 100 characters or fewer",
+      });
+    }
+
     const checkUser = await pool.query(
       "SELECT * FROM users WHERE username = $1",
       [username]

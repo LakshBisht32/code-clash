@@ -105,6 +105,18 @@ export const joinRoom = async (req, res) => {
 
     const { roomCode, username } = req.body;
 
+    if (!username || !username.trim()) {
+      return res.status(400).json({
+        message: "Username is required",
+      });
+    }
+
+    if (username.trim().length > 100) {
+      return res.status(400).json({
+        message: "Username must be 100 characters or fewer",
+      });
+    }
+
     const room = await pool.query(
       "SELECT * FROM rooms WHERE room_code=$1",
       [roomCode]
