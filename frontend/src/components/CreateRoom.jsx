@@ -1,6 +1,7 @@
 import { useState } from "react";
-import axios from "axios";
+import http from "../api/http.js";
 import { useNavigate } from "react-router-dom";
+import { FaRocket, FaXmark } from "react-icons/fa6";
 import { API_URL } from "../config.js";
 
 function CreateRoom({ closeModal }) {
@@ -8,8 +9,6 @@ function CreateRoom({ closeModal }) {
     roomName: "",
     difficulty: "Easy",
     language: "javascript",
-    duration: 30,
-    username: localStorage.getItem("username") || "",
   });
 
   const [error, setError] = useState("");
@@ -27,8 +26,8 @@ function CreateRoom({ closeModal }) {
   }
 
   async function handleCreate() {
-    if (!roomData.username.trim() || !roomData.roomName.trim()) {
-      setError("Username and room name are required.");
+    if (!roomData.roomName.trim()) {
+      setError("Room name is required.");
       return;
     }
 
@@ -36,9 +35,8 @@ function CreateRoom({ closeModal }) {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${API_URL}/room/create`, {
+      const response = await http.post(`${API_URL}/room/create`, {
         ...roomData,
-        username: roomData.username.trim(),
         roomName: roomData.roomName.trim(),
       });
 
@@ -46,7 +44,6 @@ function CreateRoom({ closeModal }) {
         state: {
           roomCode: response.data.roomCode,
           problemId: response.data.problemId,
-          username: roomData.username.trim(),
           host: true,
         },
       });
@@ -62,19 +59,19 @@ function CreateRoom({ closeModal }) {
     <div className="modal-overlay">
       <div className="modal">
 
-        <h2>Create Room</h2>
+        <button className="modal-close" onClick={closeModal} disabled={loading} aria-label="Close">
+          <FaXmark />
+        </button>
+
+        <div className="modal-header">
+          <span className="modal-icon-badge"><FaRocket /></span>
+          <div className="modal-title-group">
+            <h2>Create Room</h2>
+            <p className="modal-subtitle">Set up a new coding battle</p>
+          </div>
+        </div>
 
         {error && <p className="form-error">{error}</p>}
-
-        <label>Username</label>
-
-        <input
-          type="text"
-          name="username"
-          placeholder="Enter Username"
-          value={roomData.username}
-          onChange={handleChange}
-        />
 
         <label>Room Name</label>
 
@@ -111,18 +108,9 @@ function CreateRoom({ closeModal }) {
           <option value="python">Python</option>
         </select>
 
-        <label>Duration</label>
-
-        <select
-          name="duration"
-          value={roomData.duration}
-          onChange={handleChange}
-        >
-          <option value={15}>15 Minutes</option>
-          <option value={30}>30 Minutes</option>
-          <option value={45}>45 Minutes</option>
-          <option value={60}>60 Minutes</option>
-        </select>
+        <p className="duration-hint">
+          Duration is set automatically by difficulty: Easy 15 min, Medium 25 min, Hard 40 min.
+        </p>
 
         <div className="modal-buttons">
 

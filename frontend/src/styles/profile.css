@@ -1,83 +1,181 @@
 .profile-page {
   min-height: 100vh;
-  background: url("/galaxy.jpg") center center/cover no-repeat;
+  background: #06050d;
   color: white;
-  padding: 30px 60px 80px;
+  position: relative;
+  overflow-x: hidden;
+  padding: 0 0 80px;
+}
+
+/* ================= AMBIENT BACKGROUND ================= */
+
+.profile-page::before,
+.profile-page::after {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(110px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.profile-page::before {
+  width: 560px;
+  height: 560px;
+  top: -200px;
+  right: -140px;
+  background: rgba(147, 51, 234, 0.32);
+}
+
+.profile-page::after {
+  width: 460px;
+  height: 460px;
+  bottom: -180px;
+  left: -180px;
+  background: rgba(79, 70, 229, 0.26);
 }
 
 .profile-content {
+  position: relative;
+  z-index: 1;
   max-width: 700px;
   margin: 0 auto;
+  padding: 40px 60px 0;
 }
 
 .profile-header {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 36px;
+  gap: 18px;
+  margin-bottom: 40px;
 }
 
 .profile-avatar {
-  font-size: 60px;
-  color: #8b5cf6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  font-size: 28px;
+  font-weight: 700;
+  color: white;
+  background: linear-gradient(135deg, #a855f7, #6d28d9);
+  box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.12), 0 10px 26px rgba(147, 51, 234, 0.35);
 }
 
 .profile-header h1 {
-  font-size: 36px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+
+.profile-subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a78bfa;
 }
 
 .profile-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
   margin-bottom: 46px;
 }
 
 .profile-stats .stat-card {
-  background: rgba(20, 20, 35, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 16px;
-  padding: 20px;
+  padding: 20px 16px;
   text-align: center;
   transition: 0.25s;
 }
 
 .profile-stats .stat-card:hover {
-  transform: translateY(-4px);
-  border-color: #9d4edd;
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+}
+
+.stat-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  font-size: 14px;
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  color: #c4b5fd;
+}
+
+.stat-icon-wins {
+  background: rgba(250, 204, 21, 0.1);
+  border-color: rgba(250, 204, 21, 0.28);
+  color: #facc15;
+}
+
+.stat-icon-losses {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: rgba(248, 113, 113, 0.28);
+  color: #f87171;
 }
 
 .profile-stats .stat-card h2 {
-  font-size: 32px;
-  color: #9d4edd;
+  font-size: 26px;
+  font-weight: 700;
+  color: #f2f0ff;
 }
 
 .profile-stats .stat-card p {
   margin-top: 6px;
-  color: #d1d1d1;
-  font-size: 14px;
+  color: #85859c;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .recent-title {
-  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
   margin-bottom: 16px;
+  color: #d4d4d8;
 }
 
 .battle-history {
-  background: rgba(18, 18, 30, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(24, 20, 38, 0.7), rgba(15, 14, 24, 0.7));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
   overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
 }
 
 .history-row {
   display: grid;
-  grid-template-columns: 90px 1fr 90px 110px;
+  grid-template-columns: 120px 1fr 90px 110px;
   align-items: center;
   padding: 14px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   font-size: 14px;
   color: #d4d4d8;
+  transition: background 0.2s;
+}
+
+.history-row:hover {
+  background: rgba(255, 255, 255, 0.035);
 }
 
 .history-row:last-child {
@@ -85,11 +183,51 @@
 }
 
 .history-outcome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 700;
   font-size: 13px;
   text-transform: uppercase;
 }
 
+.history-outcome-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+.history-opponent {
+  color: #e9e6ff;
+  font-weight: 600;
+}
+
+.history-duration,
+.history-date {
+  color: #9d9db0;
+  font-size: 13px;
+}
+
 .outcome-win .history-outcome { color: #4ade80; }
+.outcome-win .history-outcome-badge { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+
 .outcome-loss .history-outcome { color: #f87171; }
+.outcome-loss .history-outcome-badge { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+
 .outcome-draw .history-outcome { color: #facc15; }
+.outcome-draw .history-outcome-badge { background: rgba(250, 204, 21, 0.15); color: #facc15; }
+
+@media (max-width: 720px) {
+  .profile-content {
+    padding: 24px 24px 0;
+  }
+
+  .history-row {
+    grid-template-columns: 90px 1fr 70px 90px;
+    font-size: 13px;
+  }
+}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FaUser, FaLock } from "react-icons/fa";
-import axios from "axios";
+import http from "../api/http.js";
 import { API_URL } from "../config.js";
 
 function Signup({ changeForm }) {
@@ -41,7 +41,7 @@ function Signup({ changeForm }) {
     setLoading(true);
 
     try {
-      await axios.post(`${API_URL}/auth/signup`, {
+      await http.post(`${API_URL}/auth/signup`, {
         username: formData.username.trim(),
         password: formData.password,
       });

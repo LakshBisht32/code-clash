@@ -1,5 +1,6 @@
 import pool from "../db.js";
 import bcrypt from "bcrypt";
+import { signToken } from "../utils/jwt.js";
 
 export const signup = async (req, res) => {
   try {
@@ -75,8 +76,12 @@ export const login = async (req, res) => {
       });
     }
 
+    const token = signToken({ username: user.rows[0].username });
+
     res.status(200).json({
       message: "Login successful",
+      token,
+      username: user.rows[0].username,
     });
   } catch (err) {
     console.log(err);

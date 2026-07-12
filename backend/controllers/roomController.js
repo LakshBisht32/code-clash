@@ -5,6 +5,16 @@ import {
   sanitizeProblem,
 } from "../data/problems.js";
 
+const DURATION_BY_DIFFICULTY = {
+  easy: 15,
+  medium: 25,
+  hard: 40,
+};
+
+function getDurationForDifficulty(difficulty) {
+  return DURATION_BY_DIFFICULTY[String(difficulty).toLowerCase()] ?? 15;
+}
+
 function generateRoomCode() {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
   let code = "";
@@ -22,9 +32,11 @@ export const createRoom = async (req, res) => {
       roomName,
       difficulty,
       language,
-      duration,
-      username,
     } = req.body;
+
+    const username = req.username;
+
+    const duration = getDurationForDifficulty(difficulty);
 
     if (!roomName || !roomName.trim()) {
       return res.status(400).json({
@@ -35,12 +47,6 @@ export const createRoom = async (req, res) => {
     if (roomName.trim().length > 100) {
       return res.status(400).json({
         message: "Room name must be 100 characters or fewer",
-      });
-    }
-
-    if (username && username.trim().length > 100) {
-      return res.status(400).json({
-        message: "Username must be 100 characters or fewer",
       });
     }
 
@@ -103,19 +109,8 @@ export const createRoom = async (req, res) => {
 export const joinRoom = async (req, res) => {
   try {
 
-    const { roomCode, username } = req.body;
-
-    if (!username || !username.trim()) {
-      return res.status(400).json({
-        message: "Username is required",
-      });
-    }
-
-    if (username.trim().length > 100) {
-      return res.status(400).json({
-        message: "Username must be 100 characters or fewer",
-      });
-    }
+    const { roomCode } = req.body;
+    const username = req.username;
 
     const room = await pool.query(
       "SELECT * FROM rooms WHERE room_code=$1",

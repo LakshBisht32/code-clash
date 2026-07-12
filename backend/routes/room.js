@@ -4,13 +4,14 @@ import {
   joinRoom,
   getRoom
 } from "../controllers/roomController.js";
+import { requireAuth } from "../middleware/auth.js";
 
 const router = express.Router();
 
-router.get("/:roomCode", getRoom);
+router.get("/:roomCode", requireAuth, getRoom);
 
-router.post("/create", createRoom);
+router.post("/create", requireAuth, createRoom);
 
-router.post("/join", joinRoom);
+router.post("/join", requireAuth, joinRoom);
 
 export default router;

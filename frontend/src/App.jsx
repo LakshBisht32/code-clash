@@ -6,6 +6,7 @@ import Result from "./pages/Result";
 import WaitingRoom from "./pages/WaitingRoom";
 import Leaderboard from "./pages/Leaderboard";
 import Profile from "./pages/Profile";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
@@ -18,37 +19,37 @@ function App() {
 
       <Route
         path="/home"
-        element={<Home />}
+        element={<ProtectedRoute><Home /></ProtectedRoute>}
       />
 
       <Route
         path="/waiting-room/:roomCode"
-        element={<WaitingRoom />}
+        element={<ProtectedRoute><WaitingRoom /></ProtectedRoute>}
       />
 
       <Route
         path="/battle/:roomCode"
-        element={<Battle />}
+        element={<ProtectedRoute><Battle /></ProtectedRoute>}
       />
 
       <Route
         path="/result"
-        element={<Result />}
+        element={<ProtectedRoute><Result /></ProtectedRoute>}
       />
 
       <Route
         path="/leaderboard"
-        element={<Leaderboard />}
+        element={<ProtectedRoute><Leaderboard /></ProtectedRoute>}
       />
 
       <Route
         path="/profile/:username"
-        element={<Profile />}
+        element={<ProtectedRoute><Profile /></ProtectedRoute>}
       />
 
       <Route
         path="/profile"
-        element={<Profile />}
+        element={<ProtectedRoute><Profile /></ProtectedRoute>}
       />
 
       <Route

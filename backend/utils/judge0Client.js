@@ -13,6 +13,8 @@ const compilerOptions = {
   "gcc-13.2.0": "-std=gnu++17",
 };
 
+const REQUEST_TIMEOUT_MS = 15000;
+
 export async function runOnJudge0(language, code, input = "") {
   const compiler = compilerMap[language];
 
@@ -31,11 +33,26 @@ export async function runOnJudge0(language, code, input = "") {
     body["compiler-option-raw"] = compilerOptions[compiler];
   }
 
-  const res = await fetch(`${WANDBOX_URL}/compile.json`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  let res;
+
+  try {
+    res = await fetch(`${WANDBOX_URL}/compile.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (err.name === "AbortError") {
+      throw new Error("Wandbox request timed out");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (!res.ok) {
     throw new Error(`Wandbox compile failed: ${res.status}`);
@@ -54,16 +71,26 @@ export async function runOnJudge0(language, code, input = "") {
 }
 
 export async function runHiddenTests(language, code, hiddenTests) {
+  // Run every hidden test concurrently instead of one-at-a-time - each is
+  // an independent round trip to Wandbox, so sequencing them just adds up
+  // their latencies for no reason. A test that errors or times out (see
+  // REQUEST_TIMEOUT_MS above) simply doesn't count as passed, rather than
+  // failing the whole submission.
+  const results = await Promise.allSettled(
+    hiddenTests.map((test) => runOnJudge0(language, code, test.input))
+  );
+
   let passed = 0;
 
-  for (const test of hiddenTests) {
-    const result = await runOnJudge0(language, code, test.input);
-    const output = (result.stdout || "").trim();
+  results.forEach((result, i) => {
+    if (result.status !== "fulfilled") return;
 
-    if (output === test.output.trim()) {
+    const output = (result.value.stdout || "").trim();
+
+    if (output === hiddenTests[i].output.trim()) {
       passed++;
     }
-  }
+  });
 
   return {
     passed,

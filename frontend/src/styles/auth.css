@@ -130,6 +130,12 @@
   font-size: 15px;
 }
 
+.duration-hint {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #b8b8b8;
+}
+
 .form-success {
   margin-top: 18px;
   padding: 12px 16px;
@@ -193,6 +199,33 @@ button:disabled {
   margin-top: 25px;
   font-size: 22px;
   color: #e5e5e5;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .right-side {
+    display: none;
+  }
+
+  .left-side {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .left-side {
+    padding: 40px 24px;
+  }
+
+  .auth-form h2 {
+    font-size: 34px;
+  }
+
+  .auth-form p {
+    font-size: 16px;
+    margin-bottom: 30px;
+  }
 }
 
 .input-box {

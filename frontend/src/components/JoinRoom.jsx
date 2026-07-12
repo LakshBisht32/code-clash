@@ -1,21 +1,19 @@
 import { useState } from "react";
-import axios from "axios";
+import http from "../api/http.js";
 import { useNavigate } from "react-router-dom";
+import { FaBullseye, FaXmark } from "react-icons/fa6";
 import { API_URL } from "../config.js";
 
 function JoinRoom({ closeModal }) {
   const [roomCode, setRoomCode] = useState("");
-  const [username, setUsername] = useState(
-    localStorage.getItem("username") || ""
-  );
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
   async function handleJoin() {
-    if (!username.trim() || !roomCode.trim()) {
-      setError("Username and room code are required.");
+    if (!roomCode.trim()) {
+      setError("Room code is required.");
       return;
     }
 
@@ -23,16 +21,14 @@ function JoinRoom({ closeModal }) {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${API_URL}/room/join`, {
+      const response = await http.post(`${API_URL}/room/join`, {
         roomCode: roomCode.trim(),
-        username: username.trim(),
       });
 
       navigate(`/waiting-room/${roomCode.trim()}`, {
         state: {
           roomCode: roomCode.trim(),
           problemId: response.data.problemId,
-          username: username.trim(),
           host: false,
         },
       });
@@ -48,18 +44,19 @@ function JoinRoom({ closeModal }) {
     <div className="modal-overlay">
       <div className="modal">
 
-        <h2>Join Room</h2>
+        <button className="modal-close" onClick={closeModal} disabled={loading} aria-label="Close">
+          <FaXmark />
+        </button>
+
+        <div className="modal-header">
+          <span className="modal-icon-badge modal-icon-badge-join"><FaBullseye /></span>
+          <div className="modal-title-group">
+            <h2>Join Room</h2>
+            <p className="modal-subtitle">Enter with a room code</p>
+          </div>
+        </div>
 
         {error && <p className="form-error">{error}</p>}
-
-        <label>Username</label>
-
-        <input
-          type="text"
-          placeholder="Enter Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
 
         <label>Room Code</label>
 

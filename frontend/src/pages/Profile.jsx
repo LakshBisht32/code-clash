@@ -1,7 +1,18 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import axios from "axios";
-import { FaBolt, FaArrowLeft, FaUserCircle } from "react-icons/fa";
+import http from "../api/http.js";
+import { FaArrowLeft } from "react-icons/fa";
+import {
+  FaBolt,
+  FaTrophy,
+  FaXmark,
+  FaGamepad,
+  FaPercent,
+  FaClockRotateLeft,
+  FaCheck,
+  FaEquals,
+  FaUser,
+} from "react-icons/fa6";
 import { API_URL } from "../config.js";
 import "../styles/profile.css";
 
@@ -21,7 +32,7 @@ function Profile() {
       return;
     }
 
-    axios
+    http
       .get(`${API_URL}/profile/${username}`)
       .then((res) => setData(res.data))
       .catch((err) =>
@@ -38,6 +49,9 @@ function Profile() {
 
   return (
     <div className="profile-page">
+      <div className="bg-grid" aria-hidden="true" />
+      <div className="bg-noise" aria-hidden="true" />
+
       <nav className="lb-navbar">
         <div className="lb-logo" onClick={() => navigate("/home")}>
           <FaBolt className="lb-bolt" />
@@ -56,30 +70,39 @@ function Profile() {
         {user && (
           <>
             <div className="profile-header">
-              <FaUserCircle className="profile-avatar" />
-              <h1>{user.username}</h1>
+              <span className="profile-avatar">
+                <FaUser />
+              </span>
+              <div>
+                <h1>{user.username}</h1>
+                <p className="profile-subtitle">Battle Record</p>
+              </div>
             </div>
 
             <div className="profile-stats">
               <div className="stat-card">
+                <span className="stat-icon-badge stat-icon-wins"><FaTrophy /></span>
                 <h2>{user.wins}</h2>
                 <p>Wins</p>
               </div>
               <div className="stat-card">
+                <span className="stat-icon-badge stat-icon-losses"><FaXmark /></span>
                 <h2>{user.losses}</h2>
                 <p>Losses</p>
               </div>
               <div className="stat-card">
+                <span className="stat-icon-badge stat-icon-battles"><FaGamepad /></span>
                 <h2>{user.battles}</h2>
                 <p>Battles</p>
               </div>
               <div className="stat-card">
+                <span className="stat-icon-badge stat-icon-rate"><FaPercent /></span>
                 <h2>{winRate}%</h2>
                 <p>Win Rate</p>
               </div>
             </div>
 
-            <h3 className="recent-title">Recent Battles</h3>
+            <h3 className="recent-title"><FaClockRotateLeft /> Recent Battles</h3>
 
             {data.recentBattles.length === 0 && (
               <p className="lb-status">No battles played yet.</p>
@@ -94,12 +117,18 @@ function Profile() {
                   const outcome =
                     !b.winner ? "Draw" : b.winner === username ? "Win" : "Loss";
 
+                  const OutcomeIcon =
+                    outcome === "Win" ? FaCheck : outcome === "Loss" ? FaXmark : FaEquals;
+
                   return (
                     <div key={b.id} className={`history-row outcome-${outcome.toLowerCase()}`}>
-                      <span className="history-outcome">{outcome}</span>
-                      <span>vs {opponent || "—"}</span>
-                      <span>{b.duration} min</span>
-                      <span>{new Date(b.created_at).toLocaleDateString()}</span>
+                      <span className="history-outcome">
+                        <span className="history-outcome-badge"><OutcomeIcon /></span>
+                        {outcome}
+                      </span>
+                      <span className="history-opponent">vs {opponent || "—"}</span>
+                      <span className="history-duration">{b.duration} min</span>
+                      <span className="history-date">{new Date(b.created_at).toLocaleDateString()}</span>
                     </div>
                   );
                 })}

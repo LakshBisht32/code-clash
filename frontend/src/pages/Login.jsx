@@ -1,8 +1,9 @@
 import { useState } from "react";
-import axios from "axios";
+import http from "../api/http.js";
 import { FaUser, FaLock } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../config.js";
+import { connectSocket } from "../socket/socket.js";
 
 function Login({ changeForm, initialUsername = "", successMessage = "" }) {
   const [formData, setFormData] = useState({
@@ -36,13 +37,16 @@ function Login({ changeForm, initialUsername = "", successMessage = "" }) {
     setLoading(true);
 
     try {
-      await axios.post(`${API_URL}/auth/login`, {
+      const res = await http.post(`${API_URL}/auth/login`, {
         username: formData.username.trim(),
         password: formData.password,
       });
 
-      // Save username for battles
-      localStorage.setItem("username", formData.username.trim());
+      // Save the session token + username for display
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("username", res.data.username);
+
+      connectSocket();
 
       navigate("/home");
 

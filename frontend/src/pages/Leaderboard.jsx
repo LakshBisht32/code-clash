@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import { FaBolt, FaTrophy, FaArrowLeft } from "react-icons/fa";
+import http from "../api/http.js";
+import { FaArrowLeft } from "react-icons/fa";
+import { FaBolt, FaTrophy, FaUser } from "react-icons/fa6";
 import { API_URL } from "../config.js";
 import "../styles/leaderboard.css";
 
@@ -14,7 +15,7 @@ function Leaderboard() {
   const currentUsername = localStorage.getItem("username");
 
   useEffect(() => {
-    axios
+    http
       .get(`${API_URL}/leaderboard`)
       .then((res) => setPlayers(res.data.players))
       .catch(() => setError("Couldn't load the leaderboard right now."))
@@ -23,6 +24,9 @@ function Leaderboard() {
 
   return (
     <div className="leaderboard-page">
+      <div className="bg-grid" aria-hidden="true" />
+      <div className="bg-noise" aria-hidden="true" />
+
       <nav className="lb-navbar">
         <div className="lb-logo" onClick={() => navigate("/home")}>
           <FaBolt className="lb-bolt" />
@@ -35,8 +39,11 @@ function Leaderboard() {
       </nav>
 
       <main className="lb-content">
-        <h1><FaTrophy className="lb-trophy" /> Leaderboard</h1>
-        <p className="lb-subtitle">Top coders ranked by battle wins.</p>
+        <div className="lb-page-header">
+          <span className="lb-eyebrow">Rankings</span>
+          <h1><FaTrophy className="lb-header-trophy" /> Leaderboard</h1>
+          <p className="lb-subtitle">Top coders ranked by battle wins.</p>
+        </div>
 
         {loading && <p className="lb-status">Loading standings...</p>}
         {error && <p className="lb-status">{error}</p>}
@@ -62,14 +69,32 @@ function Leaderboard() {
                 className={`lb-row ${p.username === currentUsername ? "lb-me" : ""}`}
                 onClick={() => navigate(`/profile/${p.username}`)}
               >
-                <span className={`lb-rank ${i < 3 ? `lb-rank-${i + 1}` : ""}`}>
-                  #{i + 1}
+                <span className="lb-rank">
+                  <span className={`lb-rank-badge ${i < 3 ? `lb-rank-badge-${i + 1}` : ""}`}>
+                    {i + 1}
+                  </span>
                 </span>
-                <span className="lb-player">{p.username}</span>
+                <span className="lb-player">
+                  <span className="lb-player-avatar">
+                    <FaUser />
+                  </span>
+                  <span className="lb-player-name">{p.username}</span>
+                  {p.username === currentUsername && (
+                    <span className="lb-you-tag">You</span>
+                  )}
+                </span>
                 <span>{p.wins}</span>
                 <span>{p.losses}</span>
                 <span>{p.battles}</span>
-                <span>{p.win_rate}%</span>
+                <span className="lb-winrate">
+                  <span className="lb-winrate-value">{p.win_rate}%</span>
+                  <span className="lb-winrate-bar">
+                    <span
+                      className="lb-winrate-fill"
+                      style={{ width: `${Math.min(100, Math.max(0, Number(p.win_rate) || 0))}%` }}
+                    />
+                  </span>
+                </span>
               </div>
             ))}
           </div>

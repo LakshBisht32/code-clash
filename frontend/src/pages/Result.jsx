@@ -1,5 +1,15 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { FaTrophy, FaHandshake, FaFaceFrown, FaHouse, FaRankingStar } from "react-icons/fa6";
 import "../styles/result.css";
+
+function formatDuration(seconds) {
+  if (seconds == null) return null;
+
+  const min = Math.floor(seconds / 60);
+  const sec = seconds % 60;
+
+  return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+}
 
 function Result() {
   const navigate = useNavigate();
@@ -7,11 +17,14 @@ function Result() {
 
   const result = location.state?.result || "Lose";
   const winner = location.state?.winner;
+  const loser = location.state?.loser;
   const yourScore = location.state?.yourScore;
   const opponentScore = location.state?.opponentScore;
+  const winnerTime = location.state?.winnerTime;
+  const loserTime = location.state?.loserTime;
 
   const heading =
-    result === "Win" ? "🏆 Victory!" : result === "Draw" ? "🤝 Draw" : "😔 Defeat";
+    result === "Win" ? "Victory!" : result === "Draw" ? "Draw" : "Defeat";
 
   const subheading =
     result === "Win"
@@ -20,22 +33,48 @@ function Result() {
       ? "Nobody cracked it in time."
       : "Better Luck Next Time";
 
+  const ResultIcon =
+    result === "Win" ? FaTrophy : result === "Draw" ? FaHandshake : FaFaceFrown;
+
   return (
     <div className="result-page">
-      <div className="result-card">
+      <div className="bg-grid" aria-hidden="true" />
+      <div className="bg-noise" aria-hidden="true" />
+
+      <div className={`result-card result-card-${result.toLowerCase()}`}>
+
+        <span className="result-icon-badge">
+          <ResultIcon />
+        </span>
 
         <h1>{heading}</h1>
 
         <h2>{subheading}</h2>
 
-        {result === "Lose" && winner && (
-          <p>
-            Winner: <strong>{winner}</strong>
-          </p>
+        {winner && (
+          <div className="time-row">
+            <div className="time-box winner-box">
+              <span className="time-label"><FaTrophy /> Winner</span>
+              <span className="time-name">{winner}</span>
+              <span className="time-value">
+                {formatDuration(winnerTime) || "--:--"}
+              </span>
+            </div>
+
+            <div className="time-box loser-box">
+              <span className="time-label">Loser</span>
+              <span className="time-name">{loser}</span>
+              <span className="time-value">
+                {loserTime != null ? formatDuration(loserTime) : "Did not finish"}
+              </span>
+            </div>
+          </div>
         )}
 
-        {result === "Win" && (
-          <p>You won the battle! 🎉</p>
+        {!winner && result === "Draw" && (
+          <p className="draw-note">
+            Time's up — nobody passed all test cases.
+          </p>
         )}
 
         {(yourScore || opponentScore) && (
@@ -54,11 +93,11 @@ function Result() {
 
         <div className="result-buttons">
           <button onClick={() => navigate("/home")}>
-            Back to Home
+            <FaHouse /> Back to Home
           </button>
 
           <button className="secondary" onClick={() => navigate("/leaderboard")}>
-            View Leaderboard
+            <FaRankingStar /> View Leaderboard
           </button>
         </div>
 

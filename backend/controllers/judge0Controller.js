@@ -1,6 +1,7 @@
 import pool from "../db.js";
 import { getProblemById } from "../data/problems.js";
 import { runOnJudge0, runHiddenTests } from "../utils/judge0Client.js";
+import { recordVerifiedSubmission } from "../state/verifiedSubmissions.js";
 
 export const run = async (req, res) => {
   try {
@@ -45,6 +46,8 @@ export const submit = async (req, res) => {
     }
 
     const result = await runHiddenTests(language, code, problem.hiddenTests);
+
+    recordVerifiedSubmission(roomCode, req.username, result);
 
     res.status(200).json(result);
   } catch (err) {

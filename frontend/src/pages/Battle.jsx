@@ -4,14 +4,33 @@ import { useNavigate, useParams } from "react-router-dom";
 import socket from "../socket/socket";
 import "../styles/battle.css";
 import { runCode, submitCode } from "../api/judge0";
-import axios from "axios";
+import http from "../api/http.js";
 import { API_URL } from "../config.js";
+import {
+  FaBolt,
+  FaClock,
+  FaPlay,
+  FaRocket,
+  FaCode,
+  FaTerminal,
+  FaKeyboard,
+} from "react-icons/fa6";
+
+const LANGUAGE_LABELS = {
+  javascript: "JavaScript",
+  cpp: "C++",
+  python: "Python",
+};
+
+function statusVariant(status) {
+  if (status === "Submitted") return "submitted";
+  if (status === "Disconnected") return "disconnected";
+  return "coding";
+}
 
 function Battle() {
   const { roomCode } = useParams();
   const navigate = useNavigate();
-
-  const username = localStorage.getItem("username");
 
   const [language, setLanguage] = useState("javascript");
   const [problem, setProblem] = useState(null);
@@ -20,6 +39,7 @@ function Battle() {
   const [output, setOutput] = useState("");
   const [customInput, setCustomInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const [battleInfo, setBattleInfo] = useState(null); // { startedAt, duration }
@@ -33,7 +53,7 @@ function Battle() {
 
   // Join battle room / receive server-authoritative timing (also resyncs on refresh)
   useEffect(() => {
-    if (!roomCode || !username) return;
+    if (!roomCode) return;
 
     function handleBattleStart(data) {
       setBattleInfo(data);
@@ -41,18 +61,18 @@ function Battle() {
 
     socket.on("battle-start", handleBattleStart);
 
-    socket.emit("join-room", { roomCode, username });
+    socket.emit("join-room", { roomCode });
 
     return () => {
       socket.off("battle-start", handleBattleStart);
     };
-  }, [roomCode, username]);
+  }, [roomCode]);
 
   // Load problem + room settings
   useEffect(() => {
     async function loadProblem() {
       try {
-        const res = await axios.get(`${API_URL}/room/${roomCode}`);
+        const res = await http.get(`${API_URL}/room/${roomCode}`);
 
         setProblem(res.data.problem);
         setLanguage(res.data.language || "javascript");
@@ -172,9 +192,10 @@ function Battle() {
   const handleSubmit = async () => {
     if (submittedRef.current || timeUp) return;
 
+    // Mark as checking - NOT submitted yet. The status light should stay
+    // yellow ("Coding") until we actually know the code passed everything.
     submittedRef.current = true;
-    setSubmitted(true);
-    setLoading(true);
+    setChecking(true);
 
     try {
       const result = await submitCode(roomCode, language, code);
@@ -185,50 +206,54 @@ function Battle() {
         );
 
         submittedRef.current = false;
-        setSubmitted(false);
-        setLoading(false);
+        setChecking(false);
         return;
       }
 
+      setSubmitted(true);
+
       socket.emit("player-status", {
         roomCode,
-        username,
         status: "Submitted",
       });
 
-      socket.emit("submit-code", {
-        roomCode,
-        username,
-        passed: result.passed,
-        total: result.total,
-      });
+      socket.emit("submit-code", { roomCode });
 
       setOutput("✅ All hidden test cases passed. Waiting for battle result...");
     } catch (err) {
       console.log(err);
       setOutput("Submission Failed");
       submittedRef.current = false;
-      setSubmitted(false);
     }
 
-    setLoading(false);
+    setChecking(false);
   };
 
   if (!problem) {
-    return <h2>Loading Problem...</h2>;
+    return (
+      <div className="battle-loading">
+        <div className="battle-loading-spinner" />
+        <p>Loading problem...</p>
+      </div>
+    );
   }
 
   return (
     <div className="battle-page">
       <div className="battle-navbar">
-        <h2>⚔️ Code Battle</h2>
+        <div className="battle-brand">
+          <FaBolt className="battle-brand-icon" />
+          <h2>Code<span>Clash</span></h2>
+        </div>
 
         <div className="battle-right">
           <div className={`timer ${timeLeft !== null && timeLeft <= 30 ? "timer-danger" : ""}`}>
-            ⏱️ {formatTime()}
+            <FaClock />
+            {formatTime()}
           </div>
 
           <select
+            className="language-select"
             value={language}
             onChange={(e) => {
               const lang = e.target.value;
@@ -246,37 +271,48 @@ function Battle() {
 
       <div className="battle-main">
 
-        <div className="battle-status">
-            <h3>⚔ Battle Status</h3>
+        <div className="battle-status panel">
+            <h3><FaBolt className="panel-icon" /> Battle Status</h3>
 
-            <p>
-                You : {submitted ? "✅ Submitted" : "🟡 Coding"}
-            </p>
+            <div className="status-row">
+              <span className={`status-dot status-dot-${statusVariant(submitted ? "Submitted" : "Coding")}`} />
+              <span className="status-label">You</span>
+              <span className="status-value">{submitted ? "Submitted" : checking ? "Checking..." : "Coding"}</span>
+            </div>
 
-            <p>
-                Opponent : {opponentStatus === "Disconnected" ? "🔴 Disconnected" : opponentStatus}
-            </p>
+            <div className="status-row">
+              <span className={`status-dot status-dot-${statusVariant(opponentStatus)}`} />
+              <span className="status-label">Opponent</span>
+              <span className="status-value">{opponentStatus === "Disconnected" ? "Disconnected" : opponentStatus.replace("...", "")}</span>
+            </div>
 
             {timeUp && (
               <p className="time-up-banner">⏰ Time's up! Waiting for result...</p>
             )}
         </div>
 
-        <div className="problem-panel">
-          <h2>{problem.title}</h2>
-          <span className={`difficulty-badge difficulty-${problem.difficulty?.toLowerCase()}`}>
-            {problem.difficulty}
-          </span>
+        <div className="problem-panel panel">
+          <div className="problem-panel-header">
+            <h2>{problem.title}</h2>
+            <span className={`difficulty-badge difficulty-${problem.difficulty?.toLowerCase()}`}>
+              {problem.difficulty}
+            </span>
+          </div>
 
-          <p>{problem.description}</p>
+          <p className="problem-description">{problem.description}</p>
 
-          <h3>Example</h3>
+          <h3><FaTerminal className="panel-icon" /> Example</h3>
 
           <pre>{problem.example}</pre>
         </div>
 
         <div className="editor-panel">
-          <div className="editor-box">
+          <div className="editor-box panel">
+              <div className="editor-toolbar">
+                <FaCode className="panel-icon" />
+                <span>{LANGUAGE_LABELS[language]}</span>
+              </div>
+
               <Editor
                   height="100%"
                   language={language}
@@ -287,8 +323,8 @@ function Battle() {
               />
           </div>
 
-          <div className="input-box">
-            <h3>Custom Input</h3>
+          <div className="custom-input-box panel">
+            <h3><FaKeyboard className="panel-icon" /> Custom Input</h3>
 
               <textarea
                   value={customInput}
@@ -299,9 +335,9 @@ function Battle() {
 
           </div>
 
-          <div className="output-box">
-              <h3>Output</h3>
-              <pre>{output}</pre>
+          <div className="output-box panel">
+              <h3><FaTerminal className="panel-icon" /> Output</h3>
+              <pre>{output || "Run your code to see output here."}</pre>
 
           </div>
 
@@ -314,15 +350,17 @@ function Battle() {
         disabled={loading || timeUp}
         onClick={handleRun}
         >
-          {loading ? "Running..." : "▶ Run"}
+          <FaPlay />
+          {loading ? "Running..." : "Run"}
         </button>
 
         <button
           className="submit-btn"
           onClick={handleSubmit}
-          disabled={submitted || timeUp}
+          disabled={submitted || checking || timeUp}
         >
-          {submitted ? "Submitted" : "🚀 Submit"}
+          <FaRocket />
+          {submitted ? "Submitted" : checking ? "Checking..." : "Submit"}
         </button>
       </div>
     </div>

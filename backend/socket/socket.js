@@ -1,4 +1,6 @@
 import pool from "../db.js";
+import { verifyToken } from "../utils/jwt.js";
+import { getVerifiedSubmission } from "../state/verifiedSubmissions.js";
 
 const DISCONNECT_GRACE_MS = 20000;
 
@@ -7,6 +9,22 @@ export default function initializeSocket(io) {
   const roomMeta = {};
   const roomSubmissions = {};
   const disconnectGraceTimers = {};
+
+  io.use((socket, next) => {
+    const token = socket.handshake.auth?.token;
+
+    if (!token) {
+      return next(new Error("Authentication required"));
+    }
+
+    try {
+      const payload = verifyToken(token);
+      socket.data.username = payload.username;
+      next();
+    } catch {
+      next(new Error("Invalid or expired session"));
+    }
+  });
 
   function currentSocketFor(roomCode, username) {
     return roomPlayers[roomCode]?.find((p) => p.username === username);
@@ -34,6 +52,16 @@ export default function initializeSocket(io) {
         (a, b) => submissions[a].submittedAt - submissions[b].submittedAt
       )[0];
     }
+
+    const loserUsername = winner ? players.find((u) => u !== winner) || null : null;
+
+    const elapsedSeconds = (username) =>
+      submissions[username]
+        ? Math.max(0, Math.round((submissions[username].submittedAt - meta.startedAt) / 1000))
+        : null;
+
+    const winnerTime = winner ? elapsedSeconds(winner) : null;
+    const loserTime = loserUsername ? elapsedSeconds(loserUsername) : null;
 
     const [player1, player2] = [players[0] || null, players[1] || null];
 
@@ -99,8 +127,11 @@ export default function initializeSocket(io) {
       io.to(player.socketId).emit("battle-result", {
         result,
         winner,
+        loser: loserUsername,
         yourScore: you ? `${you.passed}/${you.total}` : "0/0",
         opponentScore: opponent ? `${opponent.passed}/${opponent.total}` : "0/0",
+        winnerTime,
+        loserTime,
       });
     }
 
@@ -112,7 +143,9 @@ export default function initializeSocket(io) {
     console.log("User Connected:", socket.id);
 
     // Join Room
-    socket.on("join-room", ({ roomCode, username }) => {
+    socket.on("join-room", ({ roomCode }) => {
+      const username = socket.data.username;
+
       socket.join(roomCode);
 
       if (!roomPlayers[roomCode]) {
@@ -205,7 +238,9 @@ export default function initializeSocket(io) {
     });
 
     // Leave Room (waiting room only, before a battle starts)
-    socket.on("leave-room", async ({ roomCode, username }) => {
+    socket.on("leave-room", async ({ roomCode }) => {
+      const username = socket.data.username;
+
       socket.leave(roomCode);
 
       if (roomPlayers[roomCode]) {
@@ -233,18 +268,27 @@ export default function initializeSocket(io) {
       }
     });
 
-    socket.on("player-status", ({ roomCode, username, status }) => {
+    socket.on("player-status", ({ roomCode, status }) => {
       socket.to(roomCode).emit("opponent-status", {
-        username,
+        username: socket.data.username,
         status,
       });
     });
 
     // Submit Code
-    socket.on("submit-code", (data) => {
-      const { roomCode, username, passed, total } = data;
+    socket.on("submit-code", ({ roomCode }) => {
+      const username = socket.data.username;
 
       if (!roomMeta[roomCode] || roomMeta[roomCode].resolved) return;
+
+      // Trust only the server-verified result from the /judge0/submit
+      // HTTP call (see state/verifiedSubmissions.js) - never the client's
+      // own claim - so a submission can't be faked via this socket event.
+      const verified = getVerifiedSubmission(roomCode, username);
+
+      if (!verified) return;
+
+      const { passed, total } = verified;
 
       if (!roomSubmissions[roomCode]) {
         roomSubmissions[roomCode] = {};
@@ -262,7 +306,9 @@ export default function initializeSocket(io) {
         (u) => roomSubmissions[roomCode][u]
       ).length;
 
-      if (submittedCount >= players.length) {
+      // A submission that passes every hidden test wins immediately -
+      // no need to wait for the opponent.
+      if (passed === total || submittedCount >= players.length) {
         resolveBattle(roomCode);
       }
     });
